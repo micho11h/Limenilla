@@ -1,0 +1,237 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Base */
+    --background: 0 0% 100%;
+    --foreground: 240 10% 3.9%;
+
+    /* Card */
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
+
+    /* Popover */
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 3.9%;
+
+    /* Primary — warm amber/caramel for sweets theme */
+    --primary: 35 90% 46%;
+    --primary-foreground: 0 0% 100%;
+
+    /* Secondary */
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
+
+    /* Muted */
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
+
+    /* Accent */
+    --accent: 240 4.8% 95.9%;
+    --accent-foreground: 240 5.9% 10%;
+
+    /* Destructive */
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+
+    /* Border / Input */
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 35 90% 46%;
+
+    /* Radius */
+    --radius: 0.75rem;
+
+    /* Sidebar */
+    --sidebar: 0 0% 100%;
+    --sidebar-foreground: 240 10% 3.9%;
+    --sidebar-border: 240 5.9% 90%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+  }
+
+  .dark {
+    /* Base */
+    --background: 240 10% 3.9%;
+    --foreground: 0 0% 98%;
+
+    /* Card */
+    --card: 240 10% 6.5%;
+    --card-foreground: 0 0% 98%;
+
+    /* Popover */
+    --popover: 240 10% 6.5%;
+    --popover-foreground: 0 0% 98%;
+
+    /* Primary — brighter amber in dark mode */
+    --primary: 38 95% 55%;
+    --primary-foreground: 240 10% 3.9%;
+
+    /* Secondary */
+    --secondary: 240 3.7% 15.9%;
+    --secondary-foreground: 0 0% 98%;
+
+    /* Muted */
+    --muted: 240 3.7% 15.9%;
+    --muted-foreground: 240 5% 64.9%;
+
+    /* Accent */
+    --accent: 240 3.7% 15.9%;
+    --accent-foreground: 0 0% 98%;
+
+    /* Destructive */
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+
+    /* Border / Input */
+    --border: 240 3.7% 15.9%;
+    --input: 240 3.7% 15.9%;
+    --ring: 38 95% 55%;
+
+    /* Sidebar */
+    --sidebar: 240 10% 5%;
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-border: 240 3.7% 12%;
+    --sidebar-accent: 240 3.7% 10%;
+    --sidebar-accent-foreground: 0 0% 98%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* ─── Custom background — glassmorphism ────────────────────────── */
+
+/* Make dashboard wrapper transparent when bg is set */
+html[data-has-bg="true"] .dashboard-wrapper {
+  background: transparent !important;
+}
+
+/* Sidebar glass effect */
+html[data-has-bg="true"] .sidebar-glass {
+  background: hsl(var(--sidebar) / 0.84) !important;
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-color: hsl(var(--sidebar-border) / 0.5) !important;
+}
+html[data-has-bg="true"].dark .sidebar-glass {
+  background: hsl(var(--sidebar) / 0.78) !important;
+}
+
+/* Navbar glass effect */
+html[data-has-bg="true"] .navbar-glass {
+  background: hsl(var(--background) / 0.84) !important;
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-color: hsl(var(--border) / 0.5) !important;
+}
+html[data-has-bg="true"].dark .navbar-glass {
+  background: hsl(var(--background) / 0.78) !important;
+}
+
+/* Range slider accent */
+input[type="range"] {
+  accent-color: hsl(var(--primary));
+  cursor: pointer;
+}
+
+/* ─── Autofill override ─────────────────────────────────────────── */
+/*
+  If the browser somehow pre-fills an input (despite readOnly + honeypots),
+  delay the browser's background/color transition by 9999 s so the yellow
+  highlight and any injected text colour never visually appear.
+*/
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  transition-delay: 9999s !important;
+  transition-property: background-color, color !important;
+  -webkit-text-fill-color: hsl(var(--foreground)) !important;
+  caret-color: hsl(var(--foreground));
+}
+
+/* ─── Login shake animation ─────────────────────────────────────── */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  15%       { transform: translateX(-6px); }
+  30%       { transform: translateX(6px); }
+  45%       { transform: translateX(-4px); }
+  60%       { transform: translateX(4px); }
+  75%       { transform: translateX(-2px); }
+  90%       { transform: translateX(2px); }
+}
+
+/* ─── Invoice print styles ──────────────────────────────────────── */
+@media print {
+  /* Hide everything except the invoice area */
+  body > * { visibility: hidden; }
+  #invoice-print-area,
+  #invoice-print-area * { visibility: visible; }
+  #invoice-print-area {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: #fff;
+    overflow: visible;
+  }
+  /* Remove shadows / transitions for print */
+  * { box-shadow: none !important; transition: none !important; }
+  /* Page margins */
+  @page { margin: 1cm; }
+}
+
+/* ─── Custom cursor ─────────────────────────────────────────────── */
+/* Applied via JS when device is non-touch + no prefers-reduced-motion */
+.custom-cursor,
+.custom-cursor * {
+  cursor: none !important;
+}
+
+/* ─── Arabic / RTL support ──────────────────────────────────────── */
+
+/* Apply Cairo font when document is RTL */
+[dir="rtl"] {
+  font-family: var(--font-cairo), "Segoe UI", Tahoma, Arial, sans-serif;
+  letter-spacing: 0;
+}
+
+/* Flip icon-side margins for RTL — icons placed with mr-* in buttons */
+[dir="rtl"] .rtl-flip-icon {
+  transform: scaleX(-1);
+}
+
+/* Smooth direction change */
+html {
+  transition: direction 0s;
+}
+
+/* Ensure input/textarea text direction follows document direction */
+[dir="rtl"] input,
+[dir="rtl"] textarea,
+[dir="rtl"] select {
+  text-align: right;
+}
+
+/* Number inputs stay LTR even in RTL documents */
+[dir="rtl"] input[type="number"] {
+  direction: ltr;
+  text-align: left;
+}
