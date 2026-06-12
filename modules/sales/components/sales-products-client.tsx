@@ -38,14 +38,15 @@ export function SalesProductsClient() {
     setSubmitting(true);
     try {
       if (editTarget) {
-        update(editTarget.id, values);
+        await update(editTarget.id, values);
         toast.success(t("sales.productUpdated"));
       } else {
-        create(values);
+        await create(values);
         toast.success(t("sales.productAdded"));
       }
       setDialogOpen(false);
     } catch (err) {
+      console.error("[SalesProductsClient] Failed to save product:", err);
       toast.error(err instanceof Error ? err.message : "Error");
     } finally {
       setSubmitting(false);
@@ -55,10 +56,16 @@ export function SalesProductsClient() {
   async function handleDelete() {
     if (!deleteTarget) return;
     setDeleting(true);
-    remove(deleteTarget.id);
-    toast.success(t("sales.productDeleted"));
-    setDeleting(false);
-    setDeleteTarget(undefined);
+    try {
+      await remove(deleteTarget.id);
+      toast.success(t("sales.productDeleted"));
+      setDeleteTarget(undefined);
+    } catch (err) {
+      console.error("[SalesProductsClient] Failed to delete product:", err);
+      toast.error(err instanceof Error ? err.message : "Error");
+    } finally {
+      setDeleting(false);
+    }
   }
 
   return (

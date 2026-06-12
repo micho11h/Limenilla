@@ -8,32 +8,44 @@ export function useSaleProducts() {
   const [products, setProducts] = useState<SaleProduct[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const load = useCallback(async () => {
-    try {
-      await saleProductsService.init();
-      setProducts(await saleProductsService.getAll());
-    } catch { /* ignore */ }
-    finally { setLoading(false); }
+  const fetchProducts = useCallback(async () => {
+    await saleProductsService.init();
+    return saleProductsService.getAll();
   }, []);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      setProducts(await fetchProducts());
+    } catch (err) {
+      console.error("[useSaleProducts] Failed to load products:", err);
+    } finally {
+      setLoading(false);
+    }
+  }, [fetchProducts]);
 
   useEffect(() => { load(); }, [load]);
 
+  const refresh = useCallback(async () => {
+    setProducts(await fetchProducts());
+  }, [fetchProducts]);
+
   const create = useCallback(async (data: CreateSaleProductInput): Promise<SaleProduct> => {
     const p = await saleProductsService.create(data);
-    await load();
+    await refresh();
     return p;
-  }, [load]);
+  }, [refresh]);
 
   const update = useCallback(async (id: string, data: UpdateSaleProductInput): Promise<SaleProduct> => {
     const p = await saleProductsService.update(id, data);
-    await load();
+    await refresh();
     return p;
-  }, [load]);
+  }, [refresh]);
 
   const remove = useCallback(async (id: string): Promise<void> => {
     await saleProductsService.remove(id);
-    await load();
-  }, [load]);
+    await refresh();
+  }, [refresh]);
 
   return { products, loading, refresh: load, create, update, remove };
 }

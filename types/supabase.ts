@@ -119,6 +119,7 @@ export interface Database {
           min_quantity: number;
           unit: string;
           status: string;
+          image_url: string | null;
           description: string | null;
           created_at: string;
           updated_at: string;

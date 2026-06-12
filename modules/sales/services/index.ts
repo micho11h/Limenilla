@@ -13,6 +13,34 @@ import type {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const q = () => createClient() as any;
 
+function throwDbError(
+  error: { message?: string; details?: string; hint?: string; code?: string },
+  context: string,
+): never {
+  console.error(`[saleProductsService] ${context}:`, {
+    message: error.message,
+    details: error.details,
+    hint: error.hint,
+    code: error.code,
+  });
+  throw new Error(error.message || error.details || JSON.stringify(error));
+}
+
+function toProductRow(data: CreateSaleProductInput | UpdateSaleProductInput) {
+  const row: Record<string, unknown> = {};
+  if (data.name !== undefined) row.name = data.name;
+  if (data.category !== undefined) row.category = data.category;
+  if (data.price !== undefined) row.price = data.price;
+  if (data.quantity !== undefined) row.quantity = data.quantity;
+  if (data.min_quantity !== undefined) row.min_quantity = data.min_quantity;
+  if (data.unit !== undefined) row.unit = data.unit;
+  if (data.status !== undefined) row.status = data.status;
+  if (data.description !== undefined) row.description = data.description?.trim() || null;
+  // image_url is stored only after running supabase/migrations/20250612_add_sale_products_image_url.sql
+  if (data.image_url !== undefined && data.image_url.trim()) row.image_url = data.image_url.trim();
+  return row;
+}
+
 // ─── ISaleProductService ───────────────────────────────────────────────────────
 export interface ISaleProductService {
   init(): Promise<void>;
@@ -29,7 +57,7 @@ class SupabaseSaleProductService implements ISaleProductService {
   async getAll(): Promise<SaleProduct[]> {
     const { data, error } = await q()
       .from("sale_products").select("*").order("created_at", { ascending: false });
-    if (error) throw error;
+    if (error) throwDbError(error, "getAll");
     return data ?? [];
   }
 
@@ -39,27 +67,33 @@ class SupabaseSaleProductService implements ISaleProductService {
   }
 
   async create(data: CreateSaleProductInput): Promise<SaleProduct> {
+    const row = toProductRow(data);
     const { data: created, error } = await q()
-      .from("sale_products").insert(data).select().single();
-    if (error) throw error;
+      .from("sale_products").insert(row).select().single();
+    if (error) throwDbError(error, "create");
+    if (!created) throw new Error("Insert succeeded but no row was returned");
     return created;
   }
 
   async update(id: string, data: UpdateSaleProductInput): Promise<SaleProduct> {
-    const patch = { ...data, updated_at: new Date().toISOString() };
+    const patch: Record<string, unknown> = {
+      ...toProductRow(data),
+      updated_at: new Date().toISOString(),
+    };
     // Auto-status from quantity
     if (typeof data.quantity === "number") {
-      (patch as Record<string, unknown>).status = data.quantity <= 0 ? "out_of_stock" : "available";
+      patch.status = data.quantity <= 0 ? "out_of_stock" : "available";
     }
     const { data: updated, error } = await q()
       .from("sale_products").update(patch).eq("id", id).select().single();
-    if (error) throw error;
+    if (error) throwDbError(error, "update");
+    if (!updated) throw new Error("Update succeeded but no row was returned");
     return updated;
   }
 
   async remove(id: string): Promise<void> {
     const { error } = await q().from("sale_products").delete().eq("id", id);
-    if (error) throw error;
+    if (error) throwDbError(error, "remove");
   }
 }
 

@@ -43,6 +43,7 @@ create table public.sale_products (
   min_quantity int         not null default 0,
   unit         text        not null default 'piece',
   status       text        not null check (status in ('available','out_of_stock','discontinued')) default 'available',
+  image_url    text,
   description  text,
   created_at   timestamptz not null default now(),
   updated_at   timestamptz not null default now()
